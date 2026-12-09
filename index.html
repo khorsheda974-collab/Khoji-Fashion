@@ -113,7 +113,7 @@ header{padding:8px 14px}.logo{font-size:23px}.waTop{padding:7px 12px}
 <div id="login" class="view"><div style="max-width:360px;margin:50px auto;background:#fff;padding:24px;border-radius:20px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.1)">
  <h2>🔒 অ্যাডমিন প্যানেল</h2><input id="lEmail" type="email" placeholder="Email"><input id="lPass" type="password" placeholder="পাসওয়ার্ড">
  <button class="btn" onclick="doLogin()">প্রবেশ করুন</button><p id="lErr" style="color:red;font-size:13px"></p>
- <p onclick="go('shop')" style="margin-top:12px;color:#c2185b;cursor:pointer">← দোকানে ফিরে যান</p></div></div>
+ <p onclick="backShop()" style="margin-top:12px;color:#c2185b;cursor:pointer">← দোকানে ফিরে যান</p></div></div>
 
 <div id="admin" class="view" style="padding:14px">
  <h2>👋 স্বাগতম অ্যাডমিন</h2>
@@ -141,7 +141,7 @@ header{padding:8px 14px}.logo{font-size:23px}.waTop{padding:7px 12px}
  <div id="tab-set" class="tab"><div class="box"><h3>🚚 ডেলিভারি চার্জ (৳)</h3><small>ঢাকা শহর</small><input id="dcIn" type="number"><small>ঢাকার আশেপাশে</small><input id="dcSub" type="number"><small>ঢাকার বাইরে</small><input id="dcOut" type="number"><button class="btn" onclick="saveDC()">Save করুন</button></div>
   <div class="box"><h3>💬 WhatsApp নম্বর</h3><input id="waNum" placeholder="01XXXXXXXXX"><button class="btn" style="background:#25D366" onclick="saveWA()">Save করুন</button></div>
   <div class="box"><button class="btn" style="background:#ff5722" onclick="auth.signOut()">🚪 Logout</button></div></div>
- <button class="btn btn2" onclick="go('shop')">দোকানে ফিরে যান</button>
+ <button class="btn btn2" onclick="backShop()">দোকানে ফিরে যান</button>
 </div>
 
 <div id="light"><div class="lightTop"><span id="lightCount"></span><button onclick="closeLight()">✕</button></div>
@@ -184,8 +184,11 @@ const CT=()=>cats.length?cats:DEF;
 const thumb=u=>u&&u.includes('/upload/')?u.replace('/upload/','/upload/w_600,q_auto:good,f_auto/'):u;
 const full=u=>u&&u.includes('/upload/')?u.replace('/upload/','/upload/w_1800,q_auto:best,f_auto/'):u;
 
+function pushS(n){try{history.pushState({o:n},'');}catch(e){}}
+function popS(n){if(history.state&&history.state.o===n){history.back();return true;}return false;}
+function backShop(){if(!popS('adm'))go('shop');}
 function go(v){['shop','login','admin'].forEach(x=>$(x).classList.toggle('on',x===v));window.scrollTo(0,0);}
-function openAdmin(){go(isAdmin?'admin':'login');}
+function openAdmin(){pushS('adm');go(isAdmin?'admin':'login');}
 function waLink(){return 'https://wa.me/'+wa+'?text='+encodeURIComponent('আসসালামু আলাইকুম KHOJI! আমি ড্রেস নিতে চাই।');}
 
 // ---------- Realtime data (কোনো polling নেই) ----------
@@ -217,11 +220,11 @@ function render(){
 }
 
 // ---------- Lightbox ----------
-function openL(id){L=prods.filter(p=>p.active!==false&&(sel==='সব'||p.cat===sel));li=Math.max(0,L.findIndex(p=>p.id===id));showL();}
+function openL(id){L=prods.filter(p=>p.active!==false&&(sel==='সব'||p.cat===sel));li=Math.max(0,L.findIndex(p=>p.id===id));if($('light').style.display!=='flex')pushS('light');showL();}
 function showL(){const p=L[li];if(!p)return;$('light').style.display='flex';$('lightImg').src=full(p.img);$('lightCount').innerText=(li+1)+' / '+L.length;
  $('lightInfo').innerHTML='<b>'+esc(p.cat)+'</b><br><span style="font-size:13px;color:#666">Body: '+esc(p.body)+' | Long: '+esc(p.long)+'</span><div style="color:#c2185b;font-weight:700;font-size:18px;margin:4px 0">৳'+esc(p.price)+' '+(p.old?'<s style="color:#999;font-size:13px">৳'+esc(p.old)+'</s>':'')+'</div><button class="btn" onclick="buyNow(\''+p.id+'\')">⚡ অর্ডার করুন</button><button class="btn btn3" onclick="addCart(\''+p.id+'\')">🛒 কার্টে যোগ করুন</button>';}
 function navL(d){li=(li+d+L.length)%L.length;showL();}
-function closeLight(){$('light').style.display='none';}
+function closeLight(){if(!popS('light'))$('light').style.display='none';}
 let sx=0;$('lightImg').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
 $('lightImg').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(d<-50)navL(1);if(d>50)navL(-1);});
 
@@ -234,10 +237,15 @@ function cartUI(){const n=cart.reduce((a,c)=>a+c.qty,0);$('cartN').innerText=n;$
 function toast(t){const e=$('toast');e.innerText=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1600);}
 function addCart(id){const p=prods.find(x=>x.id===id);if(!p)return;const c=cart.find(x=>x.id===id);if(c)c.qty++;else cart.push({id:p.id,img:p.img,cat:p.cat,body:p.body,long:p.long,price:Number(p.price)||0,qty:1});saveCart();toast('🛍️ কার্টে যোগ হয়েছে');}
 let direct=null;const cur=()=>direct||cart;
-function showModal(){$('ordForm').style.display='block';$('ordDone').style.display='none';$('oErr').innerText='';$('oBtn').disabled=false;renderCart();$('orderModal').classList.add('on');}
+function showModal(){if(!$('orderModal').classList.contains('on'))pushS('modal');$('ordForm').style.display='block';$('ordDone').style.display='none';$('oErr').innerText='';$('oBtn').disabled=false;renderCart();$('orderModal').classList.add('on');}
 function openCart(){direct=null;if(!cart.length)return toast('কার্ট খালি');showModal();}
 function buyNow(id){const p=prods.find(x=>x.id===id);if(!p)return;direct=[{id:p.id,img:p.img,cat:p.cat,body:p.body,long:p.long,price:Number(p.price)||0,qty:1}];showModal();}
-function closeOrder(){$('orderModal').classList.remove('on');direct=null;}
+function closeOrder(){direct=null;if(!popS('modal'))$('orderModal').classList.remove('on');}
+addEventListener('popstate',()=>{
+ if($('orderModal').classList.contains('on')){$('orderModal').classList.remove('on');direct=null;return;}
+ if($('light').style.display==='flex'){$('light').style.display='none';return;}
+ if(!$('shop').classList.contains('on'))go('shop');
+});
 function qtyC(i,d){const L=cur();L[i].qty+=d;if(L[i].qty<1)L.splice(i,1);if(L===cart)saveCart();if(!L.length)return closeOrder();renderCart();}
 function renderCart(){
  $('ordSum').innerHTML=cur().map((c,i)=>'<div class="sumRow"><img src="'+esc(thumb(c.img))+'" alt=""><div style="flex:1;font-size:12px"><b style="font-weight:500">'+esc(c.cat)+'</b><br>Body: '+esc(c.body)+' | Long: '+esc(c.long)+'<br><b style="color:#c2185b;font-weight:500">৳'+c.price+'</b></div><div style="display:flex;align-items:center;gap:6px"><button class="mini" style="background:#999" onclick="qtyC('+i+',-1)">−</button><b>'+c.qty+'</b><button class="mini" style="background:#c2185b" onclick="qtyC('+i+',1)">+</button></div></div>').join('');
