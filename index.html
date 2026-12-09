@@ -210,7 +210,7 @@ function render(){
  $('waTop').href=waLink();$('waBig').href=waLink();$('more').style.display=hasMore?'block':'none';
  $('catBar').innerHTML='<button class="catBtn '+(sel==='সব'?'sel':'')+'" onclick="selC(-1)">সবগুলো</button>'+CT().map((c,i)=>'<button class="catBtn '+(sel===c?'sel':'')+'" onclick="selC('+i+')">'+esc(c)+'</button>').join('');
  const list=prods.filter(p=>p.active!==false&&(sel==='সব'||p.cat===sel));
- $('gallery').innerHTML=list.length?list.map(p=>'<div class="card">'+(p.old>p.price?'<em class="sale">-'+Math.round((1-p.price/p.old)*100)+'%</em>':'')+'<img src="'+esc(thumb(p.img))+'" alt="" loading="lazy" onclick="openL(\''+p.id+'\')"><div class="cardInfo"><b>'+esc(p.cat)+'</b><span>Body: '+esc(p.body)+' | Long: '+esc(p.long)+'</span><span class="price">৳'+esc(p.price)+' '+(p.old?'<s style="color:#999;font-size:12px">৳'+esc(p.old)+'</s>':'')+'</span><button class="cardBtn" onclick="addCart(\''+p.id+'\')">🛒 কার্টে যোগ করুন</button></div></div>').join(''):'<p style="grid-column:1/-1;text-align:center;padding:20px">এই ক্যাটাগরিতে এখনো কোনো ছবি নেই।</p>';
+ $('gallery').innerHTML=list.length?list.map(p=>'<div class="card">'+(p.old>p.price?'<em class="sale">-'+Math.round((1-p.price/p.old)*100)+'%</em>':'')+'<img src="'+esc(thumb(p.img))+'" alt="" loading="lazy" onclick="openL(\''+p.id+'\')"><div class="cardInfo"><b>'+esc(p.cat)+'</b><span>Body: '+esc(p.body)+' | Long: '+esc(p.long)+'</span><span class="price">৳'+esc(p.price)+' '+(p.old?'<s style="color:#999;font-size:12px">৳'+esc(p.old)+'</s>':'')+'</span><button class="cardBtn" onclick="buyNow(\''+p.id+'\')">⚡ অর্ডার করুন</button><button class="cardBtn" style="background:#fff;color:#b0124f;border:1.5px solid #e0457b" onclick="addCart(\''+p.id+'\')">🛒 কার্টে যোগ করুন</button></div></div>').join(''):'<p style="grid-column:1/-1;text-align:center;padding:20px">এই ক্যাটাগরিতে এখনো কোনো ছবি নেই।</p>';
  $('catList').innerHTML=CT().map((c,i)=>'<div style="display:flex;justify-content:space-between;background:#fff8f5;padding:8px;border-radius:10px;margin:5px 0"><span>'+esc(c)+'</span><button class="mini" style="background:red" onclick="delCat('+i+')">মুছুন</button></div>').join('');
  $('upCat').innerHTML=CT().map(c=>'<option>'+esc(c)+'</option>').join('');
  $('adminList').innerHTML=prods.map(p=>{const a=p.active!==false;return '<div class="adminItem"><img src="'+esc(thumb(p.img))+'" alt=""><div style="flex:1;font-size:12px"><b>'+esc(p.cat)+'</b><br>Body '+esc(p.body)+' | Long '+esc(p.long)+' | ৳'+esc(p.price)+'</div><button class="mini" style="background:'+(a?'#2e7d32':'#999')+'" onclick="tog(\''+p.id+'\')">'+(a?'Active':'Inactive')+'</button> <button class="mini" style="background:red" onclick="delProd(\''+p.id+'\')">🗑️</button></div>';}).join('')||'<p>কোনো ছবি নেই</p>';if(hasMore)$('adminList').innerHTML+='<button class="btn btn3" onclick="moreP()">আরও দেখুন</button>';
@@ -219,25 +219,28 @@ function render(){
 // ---------- Lightbox ----------
 function openL(id){L=prods.filter(p=>p.active!==false&&(sel==='সব'||p.cat===sel));li=Math.max(0,L.findIndex(p=>p.id===id));showL();}
 function showL(){const p=L[li];if(!p)return;$('light').style.display='flex';$('lightImg').src=full(p.img);$('lightCount').innerText=(li+1)+' / '+L.length;
- $('lightInfo').innerHTML='<b>'+esc(p.cat)+'</b><br><span style="font-size:13px;color:#666">Body: '+esc(p.body)+' | Long: '+esc(p.long)+'</span><div style="color:#c2185b;font-weight:700;font-size:18px;margin:4px 0">৳'+esc(p.price)+' '+(p.old?'<s style="color:#999;font-size:13px">৳'+esc(p.old)+'</s>':'')+'</div><button class="btn" onclick="addCart(\''+p.id+'\')">🛒 কার্টে যোগ করুন</button>';}
+ $('lightInfo').innerHTML='<b>'+esc(p.cat)+'</b><br><span style="font-size:13px;color:#666">Body: '+esc(p.body)+' | Long: '+esc(p.long)+'</span><div style="color:#c2185b;font-weight:700;font-size:18px;margin:4px 0">৳'+esc(p.price)+' '+(p.old?'<s style="color:#999;font-size:13px">৳'+esc(p.old)+'</s>':'')+'</div><button class="btn" onclick="buyNow(\''+p.id+'\')">⚡ অর্ডার করুন</button><button class="btn btn3" onclick="addCart(\''+p.id+'\')">🛒 কার্টে যোগ করুন</button>';}
 function navL(d){li=(li+d+L.length)%L.length;showL();}
 function closeLight(){$('light').style.display='none';}
 let sx=0;$('lightImg').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
 $('lightImg').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(d<-50)navL(1);if(d>50)navL(-1);});
 
 // ---------- Cart & order ----------
-let cart=[],dc={in:60,sub:100,out:130};
+let cart=[],dc={in:80,sub:120,out:150};
 try{cart=JSON.parse(localStorage.getItem('khoji_cart')||'[]')||[];}catch(e){}
 const ZN={in:'ঢাকা শহরের ভেতরে',sub:'ঢাকার আশেপাশে',out:'ঢাকার বাইরে'};
 function saveCart(){try{localStorage.setItem('khoji_cart',JSON.stringify(cart));}catch(e){}cartUI();}
 function cartUI(){const n=cart.reduce((a,c)=>a+c.qty,0);$('cartN').innerText=n;$('cartBtn').style.display=n?'flex':'none';}
 function toast(t){const e=$('toast');e.innerText=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1600);}
 function addCart(id){const p=prods.find(x=>x.id===id);if(!p)return;const c=cart.find(x=>x.id===id);if(c)c.qty++;else cart.push({id:p.id,img:p.img,cat:p.cat,body:p.body,long:p.long,price:Number(p.price)||0,qty:1});saveCart();toast('🛍️ কার্টে যোগ হয়েছে');}
-function openCart(){if(!cart.length)return toast('কার্ট খালি');$('ordForm').style.display='block';$('ordDone').style.display='none';$('oErr').innerText='';$('oBtn').disabled=false;renderCart();$('orderModal').classList.add('on');}
-function closeOrder(){$('orderModal').classList.remove('on');}
-function qtyC(i,d){cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);saveCart();if(!cart.length)return closeOrder();renderCart();}
+let direct=null;const cur=()=>direct||cart;
+function showModal(){$('ordForm').style.display='block';$('ordDone').style.display='none';$('oErr').innerText='';$('oBtn').disabled=false;renderCart();$('orderModal').classList.add('on');}
+function openCart(){direct=null;if(!cart.length)return toast('কার্ট খালি');showModal();}
+function buyNow(id){const p=prods.find(x=>x.id===id);if(!p)return;direct=[{id:p.id,img:p.img,cat:p.cat,body:p.body,long:p.long,price:Number(p.price)||0,qty:1}];showModal();}
+function closeOrder(){$('orderModal').classList.remove('on');direct=null;}
+function qtyC(i,d){const L=cur();L[i].qty+=d;if(L[i].qty<1)L.splice(i,1);if(L===cart)saveCart();if(!L.length)return closeOrder();renderCart();}
 function renderCart(){
- $('ordSum').innerHTML=cart.map((c,i)=>'<div class="sumRow"><img src="'+esc(thumb(c.img))+'" alt=""><div style="flex:1;font-size:12px"><b style="font-weight:500">'+esc(c.cat)+'</b><br>Body: '+esc(c.body)+' | Long: '+esc(c.long)+'<br><b style="color:#c2185b;font-weight:500">৳'+c.price+'</b></div><div style="display:flex;align-items:center;gap:6px"><button class="mini" style="background:#999" onclick="qtyC('+i+',-1)">−</button><b>'+c.qty+'</b><button class="mini" style="background:#c2185b" onclick="qtyC('+i+',1)">+</button></div></div>').join('');
+ $('ordSum').innerHTML=cur().map((c,i)=>'<div class="sumRow"><img src="'+esc(thumb(c.img))+'" alt=""><div style="flex:1;font-size:12px"><b style="font-weight:500">'+esc(c.cat)+'</b><br>Body: '+esc(c.body)+' | Long: '+esc(c.long)+'<br><b style="color:#c2185b;font-weight:500">৳'+c.price+'</b></div><div style="display:flex;align-items:center;gap:6px"><button class="mini" style="background:#999" onclick="qtyC('+i+',-1)">−</button><b>'+c.qty+'</b><button class="mini" style="background:#c2185b" onclick="qtyC('+i+',1)">+</button></div></div>').join('');
  calc();}
 const DIST=['ঢাকা','গাজীপুর','নারায়ণগঞ্জ','মুন্সিগঞ্জ','নরসিংদী','মানিকগঞ্জ','ফরিদপুর','গোপালগঞ্জ','মাদারীপুর','রাজবাড়ী','শরীয়তপুর','কিশোরগঞ্জ','টাঙ্গাইল','চট্টগ্রাম','কক্সবাজার','কুমিল্লা','ফেনী','ব্রাহ্মণবাড়িয়া','চাঁদপুর','লক্ষ্মীপুর','নোয়াখালী','রাঙ্গামাটি','খাগড়াছড়ি','বান্দরবান','সিলেট','মৌলভীবাজার','হবিগঞ্জ','সুনামগঞ্জ','বরিশাল','ভোলা','পটুয়াখালী','পিরোজপুর','বরগুনা','ঝালকাঠি','খুলনা','বাগেরহাট','সাতক্ষীরা','যশোর','ঝিনাইদহ','মাগুরা','নড়াইল','কুষ্টিয়া','মেহেরপুর','চুয়াডাঙ্গা','রাজশাহী','চাঁপাইনবাবগঞ্জ','নওগাঁ','নাটোর','পাবনা','সিরাজগঞ্জ','বগুড়া','জয়পুরহাট','রংপুর','দিনাজপুর','গাইবান্ধা','কুড়িগ্রাম','লালমনিরহাট','নীলফামারী','পঞ্চগড়','ঠাকুরগাঁও','ময়মনসিংহ','জামালপুর','শেরপুর','নেত্রকোণা'];
 const DSUB=['সাভার','আশুলিয়া','ধামরাই','কেরানীগঞ্জ','নবাবগঞ্জ','দোহার'],SUBD=['গাজীপুর','নারায়ণগঞ্জ','মুন্সিগঞ্জ'];
@@ -246,27 +249,90 @@ const TH={
 'গাজীপুর':['গাজীপুর সদর','টঙ্গী','কালিয়াকৈর','কালীগঞ্জ','কাপাসিয়া','শ্রীপুর'],
 'নারায়ণগঞ্জ':['নারায়ণগঞ্জ সদর','ফতুল্লা','সিদ্ধিরগঞ্জ','বন্দর','রূপগঞ্জ','আড়াইহাজার','সোনারগাঁ'],
 'মুন্সিগঞ্জ':['মুন্সিগঞ্জ সদর','গজারিয়া','লৌহজং','শ্রীনগর','সিরাজদিখান','টঙ্গীবাড়ী']};
+
+const TH2={
+'নরসিংদী':'নরসিংদী সদর, বেলাব, মনোহরদী, পলাশ, রায়পুরা, শিবপুর',
+'মানিকগঞ্জ':'মানিকগঞ্জ সদর, সিংগাইর, সাটুরিয়া, হরিরামপুর, ঘিওর, দৌলতপুর, শিবালয়',
+'ফরিদপুর':'ফরিদপুর সদর, আলফাডাঙ্গা, বোয়ালমারী, সদরপুর, নগরকান্দা, ভাঙ্গা, চরভদ্রাসন, মধুখালী, সালথা',
+'গোপালগঞ্জ':'গোপালগঞ্জ সদর, কাশিয়ানী, টুঙ্গিপাড়া, কোটালীপাড়া, মুকসুদপুর',
+'মাদারীপুর':'মাদারীপুর সদর, শিবচর, কালকিনি, রাজৈর, ডাসার',
+'রাজবাড়ী':'রাজবাড়ী সদর, গোয়ালন্দ, পাংশা, বালিয়াকান্দি, কালুখালী',
+'শরীয়তপুর':'শরীয়তপুর সদর, নড়িয়া, জাজিরা, ভেদরগঞ্জ, ডামুড্যা, গোসাইরহাট',
+'কিশোরগঞ্জ':'কিশোরগঞ্জ সদর, ভৈরব, কটিয়াদী, হোসেনপুর, পাকুন্দিয়া, করিমগঞ্জ, বাজিতপুর, কুলিয়ারচর, তাড়াইল, ইটনা, নিকলী, মিঠামইন, অষ্টগ্রাম',
+'টাঙ্গাইল':'টাঙ্গাইল সদর, মধুপুর, ঘাটাইল, কালিহাতী, নাগরপুর, মির্জাপুর, ভূয়াপুর, গোপালপুর, বাসাইল, সখীপুর, দেলদুয়ার, ধনবাড়ী',
+'চট্টগ্রাম':'কোতোয়ালী, পাঁচলাইশ, ডবলমুরিং, বন্দর, বায়েজিদ, খুলশী, চান্দগাঁও, হালিশহর, পাহাড়তলী, বাকলিয়া, সীতাকুণ্ড, মীরসরাই, হাটহাজারী, রাউজান, রাঙ্গুনিয়া, ফটিকছড়ি, বোয়ালখালী, পটিয়া, সন্দ্বীপ, লোহাগাড়া, সাতকানিয়া, আনোয়ারা, বাঁশখালী, চন্দনাইশ, কর্ণফুলী',
+'কক্সবাজার':'কক্সবাজার সদর, চকরিয়া, টেকনাফ, উখিয়া, রামু, পেকুয়া, মহেশখালী, কুতুবদিয়া',
+'কুমিল্লা':'কুমিল্লা সদর, কুমিল্লা সদর দক্ষিণ, চান্দিনা, দাউদকান্দি, লাকসাম, বুড়িচং, ব্রাহ্মণপাড়া, চৌদ্দগ্রাম, দেবিদ্বার, হোমনা, মুরাদনগর, নাঙ্গলকোট, তিতাস, মনোহরগঞ্জ, মেঘনা, বরুড়া, লালমাই',
+'ফেনী':'ফেনী সদর, ছাগলনাইয়া, ফুলগাজী, দাগনভূঞা, সোনাগাজী, পরশুরাম',
+'ব্রাহ্মণবাড়িয়া':'ব্রাহ্মণবাড়িয়া সদর, আশুগঞ্জ, কসবা, নবীনগর, সরাইল, বাঞ্ছারামপুর, আখাউড়া, নাসিরনগর, বিজয়নগর',
+'চাঁদপুর':'চাঁদপুর সদর, হাজীগঞ্জ, শাহরাস্তি, কচুয়া, ফরিদগঞ্জ, মতলব উত্তর, মতলব দক্ষিণ, হাইমচর',
+'লক্ষ্মীপুর':'লক্ষ্মীপুর সদর, রায়পুর, রামগঞ্জ, রামগতি, কমলনগর',
+'নোয়াখালী':'নোয়াখালী সদর, বেগমগঞ্জ, কোম্পানীগঞ্জ, হাতিয়া, সেনবাগ, সোনাইমুড়ী, চাটখিল, কবিরহাট, সুবর্ণচর',
+'রাঙ্গামাটি':'রাঙ্গামাটি সদর, কাপ্তাই, কাউখালী, বাঘাইছড়ি, লংগদু, নানিয়ারচর, জুরাছড়ি, বরকল, রাজস্থলী, বিলাইছড়ি',
+'খাগড়াছড়ি':'খাগড়াছড়ি সদর, দীঘিনালা, পানছড়ি, মহালছড়ি, মানিকছড়ি, রামগড়, মাটিরাঙ্গা, লক্ষ্মীছড়ি, গুইমারা',
+'বান্দরবান':'বান্দরবান সদর, লামা, থানচি, রোয়াংছড়ি, রুমা, আলীকদম, নাইক্ষ্যংছড়ি',
+'সিলেট':'সিলেট সদর, দক্ষিণ সুরমা, কোম্পানীগঞ্জ, গোয়াইনঘাট, জৈন্তাপুর, কানাইঘাট, জকিগঞ্জ, বিয়ানীবাজার, বালাগঞ্জ, ফেঞ্চুগঞ্জ, বিশ্বনাথ, ওসমানীনগর, গোলাপগঞ্জ',
+'মৌলভীবাজার':'মৌলভীবাজার সদর, শ্রীমঙ্গল, কুলাউড়া, বড়লেখা, কমলগঞ্জ, রাজনগর, জুড়ী',
+'হবিগঞ্জ':'হবিগঞ্জ সদর, নবীগঞ্জ, বাহুবল, মাধবপুর, বানিয়াচং, আজমিরীগঞ্জ, চুনারুঘাট, লাখাই, শায়েস্তাগঞ্জ',
+'সুনামগঞ্জ':'সুনামগঞ্জ সদর, ছাতক, জগন্নাথপুর, দিরাই, ধর্মপাশা, দোয়ারাবাজার, তাহিরপুর, বিশ্বম্ভরপুর, শাল্লা, জামালগঞ্জ, দক্ষিণ সুনামগঞ্জ, মধ্যনগর',
+'বরিশাল':'বরিশাল সদর, বাকেরগঞ্জ, বাবুগঞ্জ, বানারীপাড়া, গৌরনদী, আগৈলঝাড়া, মুলাদী, মেহেন্দিগঞ্জ, উজিরপুর, হিজলা',
+'ভোলা':'ভোলা সদর, বোরহানউদ্দিন, চরফ্যাশন, দৌলতখান, লালমোহন, তজুমদ্দিন, মনপুরা',
+'পটুয়াখালী':'পটুয়াখালী সদর, বাউফল, গলাচিপা, দশমিনা, দুমকি, কলাপাড়া, মির্জাগঞ্জ, রাঙ্গাবালী',
+'পিরোজপুর':'পিরোজপুর সদর, নাজিরপুর, ভান্ডারিয়া, কাউখালী, মঠবাড়িয়া, নেছারাবাদ, ইন্দুরকানী',
+'বরগুনা':'বরগুনা সদর, আমতলী, বামনা, বেতাগী, পাথরঘাটা, তালতলী',
+'ঝালকাঠি':'ঝালকাঠি সদর, নলছিটি, রাজাপুর, কাঁঠালিয়া',
+'খুলনা':'খুলনা সদর, সোনাডাঙ্গা, খালিশপুর, দৌলতপুর, খান জাহান আলী, দিঘলিয়া, ডুমুরিয়া, ফুলতলা, বটিয়াঘাটা, দাকোপ, পাইকগাছা, কয়রা, রূপসা, তেরখাদা',
+'বাগেরহাট':'বাগেরহাট সদর, মোংলা, মোড়েলগঞ্জ, রামপাল, কচুয়া, ফকিরহাট, চিতলমারী, মোল্লাহাট, শরণখোলা',
+'সাতক্ষীরা':'সাতক্ষীরা সদর, কলারোয়া, তালা, আশাশুনি, দেবহাটা, শ্যামনগর, কালীগঞ্জ',
+'যশোর':'যশোর সদর, অভয়নগর, বাঘারপাড়া, চৌগাছা, ঝিকরগাছা, কেশবপুর, মণিরামপুর, শার্শা',
+'ঝিনাইদহ':'ঝিনাইদহ সদর, কালীগঞ্জ, কোটচাঁদপুর, শৈলকুপা, হরিণাকুন্ডু, মহেশপুর',
+'মাগুরা':'মাগুরা সদর, শালিখা, শ্রীপুর, মোহাম্মদপুর',
+'নড়াইল':'নড়াইল সদর, লোহাগড়া, কালিয়া',
+'কুষ্টিয়া':'কুষ্টিয়া সদর, কুমারখালী, খোকসা, মিরপুর, ভেড়ামারা, দৌলতপুর',
+'মেহেরপুর':'মেহেরপুর সদর, গাংনী, মুজিবনগর',
+'চুয়াডাঙ্গা':'চুয়াডাঙ্গা সদর, আলমডাঙ্গা, দামুড়হুদা, জীবননগর',
+'রাজশাহী':'বোয়ালিয়া, মতিহার, রাজপাড়া, শাহ মখদুম, পবা, বাগমারা, তানোর, গোদাগাড়ী, মোহনপুর, চারঘাট, পুঠিয়া, বাঘা, দুর্গাপুর',
+'চাঁপাইনবাবগঞ্জ':'চাঁপাইনবাবগঞ্জ সদর, শিবগঞ্জ, নাচোল, গোমস্তাপুর, ভোলাহাট',
+'নওগাঁ':'নওগাঁ সদর, মান্দা, আত্রাই, রানীনগর, বদলগাছী, ধামইরহাট, পত্নীতলা, পোরশা, সাপাহার, মহাদেবপুর, নিয়ামতপুর',
+'নাটোর':'নাটোর সদর, বড়াইগ্রাম, গুরুদাসপুর, লালপুর, সিংড়া, বাগাতিপাড়া, নলডাঙ্গা',
+'পাবনা':'পাবনা সদর, ঈশ্বরদী, আটঘরিয়া, বেড়া, ভাঙ্গুড়া, চাটমোহর, ফরিদপুর, সাঁথিয়া, সুজানগর',
+'সিরাজগঞ্জ':'সিরাজগঞ্জ সদর, উল্লাপাড়া, শাহজাদপুর, বেলকুচি, কামারখন্দ, কাজীপুর, চৌহালি, রায়গঞ্জ, তাড়াশ',
+'বগুড়া':'বগুড়া সদর, শেরপুর, ধুনট, গাবতলী, সারিয়াকান্দি, শিবগঞ্জ, শাজাহানপুর, কাহালু, নন্দীগ্রাম, আদমদীঘি, দুপচাঁচিয়া, সোনাতলা',
+'জয়পুরহাট':'জয়পুরহাট সদর, আক্কেলপুর, কালাই, ক্ষেতলাল, পাঁচবিবি',
+'রংপুর':'রংপুর সদর, বদরগঞ্জ, গঙ্গাচড়া, কাউনিয়া, মিঠাপুকুর, পীরগাছা, পীরগঞ্জ, তারাগঞ্জ',
+'দিনাজপুর':'দিনাজপুর সদর, বিরল, বীরগঞ্জ, বিরামপুর, বোচাগঞ্জ, চিরিরবন্দর, ফুলবাড়ী, ঘোড়াঘাট, হাকিমপুর, কাহারোল, খানসামা, নবাবগঞ্জ, পার্বতীপুর',
+'গাইবান্ধা':'গাইবান্ধা সদর, গোবিন্দগঞ্জ, পলাশবাড়ী, সাদুল্লাপুর, সুন্দরগঞ্জ, ফুলছড়ি, সাঘাটা',
+'কুড়িগ্রাম':'কুড়িগ্রাম সদর, ভুরুঙ্গামারী, নাগেশ্বরী, ফুলবাড়ী, রাজারহাট, উলিপুর, চিলমারী, রৌমারী, রাজিবপুর',
+'লালমনিরহাট':'লালমনিরহাট সদর, আদিতমারী, কালীগঞ্জ, হাতীবান্ধা, পাটগ্রাম',
+'নীলফামারী':'নীলফামারী সদর, সৈয়দপুর, ডোমার, ডিমলা, জলঢাকা, কিশোরগঞ্জ',
+'পঞ্চগড়':'পঞ্চগড় সদর, আটোয়ারী, বোদা, দেবীগঞ্জ, তেঁতুলিয়া',
+'ঠাকুরগাঁও':'ঠাকুরগাঁও সদর, পীরগঞ্জ, বালিয়াডাঙ্গী, রাণীশংকৈল, হরিপুর',
+'ময়মনসিংহ':'ময়মনসিংহ সদর, ত্রিশাল, ভালুকা, গফরগাঁও, মুক্তাগাছা, ফুলপুর, গৌরীপুর, ঈশ্বরগঞ্জ, নান্দাইল, ফুলবাড়িয়া, হালুয়াঘাট, ধোবাউড়া, তারাকান্দা',
+'জামালপুর':'জামালপুর সদর, ইসলামপুর, দেওয়ানগঞ্জ, সরিষাবাড়ী, মাদারগঞ্জ, মেলান্দহ, বকশীগঞ্জ',
+'শেরপুর':'শেরপুর সদর, নকলা, নালিতাবাড়ী, ঝিনাইগাতী, শ্রীবরদী',
+'নেত্রকোণা':'নেত্রকোণা সদর, কেন্দুয়া, আটপাড়া, বারহাট্টা, দুর্গাপুর, কলমাকান্দা, মদন, মোহনগঞ্জ, পূর্বধলা, খালিয়াজুড়ি'};
+for(const k in TH2)TH[k]=TH2[k].split(', ');
 function initGeo(){$('oDist').innerHTML='<option value="">📍 জেলা বেছে নিন</option>'+DIST.map(d=>'<option>'+d+'</option>').join('');fillThana();}
 function fillThana(){const d=$('oDist').value,l=TH[d];
  $('oThana').style.display=(l||!d)?'block':'none';$('oThanaT').style.display=(!l&&d)?'block':'none';
  $('oThana').innerHTML='<option value="">থানা বেছে নিন</option>'+(l||[]).map(t=>'<option>'+t+'</option>').join('');calc();}
 function curZone(){const d=$('oDist').value;if(!d)return'';if(d==='ঢাকা'){const t=$('oThana').value;return t?(DSUB.includes(t)?'sub':'in'):'';}return SUBD.includes(d)?'sub':'out';}
-function calc(){const z=curZone(),sub=cart.reduce((a,c)=>a+c.price*c.qty,0),del=z?(Number(dc[z])||0):0;
+function calc(){const z=curZone(),sub=cur().reduce((a,c)=>a+c.price*c.qty,0),del=z?(Number(dc[z])||0):0;
  $('ordTotal').innerHTML='<div style="display:flex;justify-content:space-between"><span>প্রোডাক্ট</span><b>৳'+sub+'</b></div><div style="display:flex;justify-content:space-between"><span>ডেলিভারি চার্জ'+(z?' ('+ZN[z]+')':'')+'</span><b>'+(z?'৳'+del:'জেলা ও থানা বেছে নিন')+'</b></div><div style="display:flex;justify-content:space-between;font-size:16px;color:#c2185b;margin-top:4px"><span>সর্বমোট</span><b>৳'+(sub+del)+'</b></div>';}
 async function placeOrder(){
  const name=$('oName').value.trim(),phone=$('oPhone').value.trim().replace(/[\s-]/g,''),addr=$('oAddr').value.trim(),dist=$('oDist').value,thana=($('oThana').style.display!=='none'?$('oThana').value:$('oThanaT').value.trim()),z=curZone();
- if(!cart.length)return;
+ if(!cur().length)return;
  if(name.length<2)return $('oErr').innerText='নাম দিন';
  if(!/^(\+?88)?01[3-9]\d{8}$/.test(phone))return $('oErr').innerText='সঠিক মোবাইল নম্বর দিন';
  if(!dist)return $('oErr').innerText='জেলা বেছে নিন';
  if(!thana)return $('oErr').innerText='থানা বেছে নিন';
  if(addr.length<4)return $('oErr').innerText='ডেলিভারি এলাকা লিখুন';
- const items=cart.map(c=>({pid:c.id,img:c.img,cat:c.cat,body:c.body,long:c.long,price:c.price,qty:c.qty}));
+ const items=cur().map(c=>({pid:c.id,img:c.img,cat:c.cat,body:c.body,long:c.long,price:c.price,qty:c.qty}));
  const sub=items.reduce((a,c)=>a+c.price*c.qty,0),del=Number(dc[z])||0;
  $('oErr').innerText='';$('oBtn').disabled=true;$('oBtn').innerText='⏳ পাঠানো হচ্ছে...';
  try{
   const ref=await db.collection('orders').add({items:items,subtotal:sub,zone:z,delivery:del,total:sub+del,name:name,phone:phone,district:dist,thana:thana,address:addr,note:$('oNote').value.trim(),status:'pending',t:Date.now()});
-  cart=[];saveCart();$('ordForm').style.display='none';$('ordDone').style.display='block';$('ordNo').innerText='অর্ডার নম্বর: #'+ref.id.slice(0,6).toUpperCase()+' | মোট ৳'+(sub+del);
+  if(direct)direct=null;else{cart=[];saveCart();}$('ordForm').style.display='none';$('ordDone').style.display='block';$('ordNo').innerText='অর্ডার নম্বর: #'+ref.id.slice(0,6).toUpperCase()+' | মোট ৳'+(sub+del);
   ['oName','oPhone','oAddr','oNote','oThanaT'].forEach(i=>$(i).value='');$('oDist').value='';fillThana();
  }catch(e){$('oErr').innerText='❌ অর্ডার যায়নি, আবার চেষ্টা করুন';}
  $('oBtn').disabled=false;$('oBtn').innerText='✅ অর্ডার কনফার্ম করুন';
@@ -286,7 +352,7 @@ function renderOrders(){
   const sub=o.subtotal!=null?o.subtotal:it.reduce((a,c)=>a+c.price*c.qty,0),del=o.delivery||0,tot=o.total!=null?o.total:sub+del,ph=esc(o.phone);
   const imgs=it.map(c=>'<div style="text-align:center;font-size:11px"><img src="'+esc(thumb(c.img))+'" alt="" data-u="'+esc(full(c.img))+'" onclick="window.open(this.dataset.u)" style="width:70px;height:92px;object-fit:cover;border-radius:10px;cursor:pointer"><br>× '+esc(c.qty)+'</div>').join('');
   const lines=it.map(c=>'👗 '+esc(c.cat)+' | Body '+esc(c.body)+' | Long '+esc(c.long)+' | ৳'+esc(c.price)+' × '+esc(c.qty)).join('<br>');
-  return '<div class="ord" style="flex-direction:column"><div style="display:flex;gap:8px;flex-wrap:wrap">'+imgs+'</div><div class="in"><span class="badge '+esc(o.status)+'">'+ST[o.status]+'</span> <small style="color:#999">#'+o.id.slice(0,6).toUpperCase()+'</small><br><b>'+esc(o.name)+'</b><br>📞 <a href="tel:'+ph+'">'+ph+'</a><br>📍 '+esc([o.district,o.thana,o.address].filter(Boolean).join(', '))+'<br>'+lines+'<br>'+(o.zone?'🚚 '+ZN[o.zone]+': ৳'+del+'<br>':'')+'💰 প্রোডাক্ট ৳'+sub+' + ডেলিভারি ৳'+del+' = <b style="color:#c2185b">মোট ৳'+tot+'</b>'+(o.note?'<br>📝 '+esc(o.note):'')+'<br><small style="color:#999">'+new Date(o.t).toLocaleString('bn-BD')+'</small><div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap">'
+  return '<div class="ord" style="flex-direction:column"><div style="display:flex;gap:8px;flex-wrap:wrap">'+imgs+'</div><div class="in"><span class="badge '+esc(o.status)+'">'+ST[o.status]+'</span> <small style="color:#999">#'+o.id.slice(0,6).toUpperCase()+'</small><br><b>'+esc(o.name)+'</b><br>📞 <a href="tel:'+ph+'">'+ph+'</a><br>📍 '+esc([o.district,o.thana,o.address].filter(Boolean).join(', '))+'<br>'+lines+'<br>'+(o.zone?'🚚 '+ZN[o.zone]+': ৳'+del+'<br>':'')+'💰 প্রোডাক্ট ৳'+sub+' + ডেলিভারি ৳'+del+' = <b style="color:#c2185b">মোট ৳'+tot+'</b>'+(o.note?'<br>📝 '+esc(o.note):'')+'<br><small style="color:#999">'+new Date(o.t).toLocaleString('bn-BD')+'</small>'+noteHtml(o)+'<div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap">'
   +(o.status!=='done'?'<button class="mini" style="background:#2e7d32" onclick="setStatus(\''+o.id+'\',\'done\')">Done</button>':'')
   +(o.status!=='cancelled'?'<button class="mini" style="background:#c62828" onclick="setStatus(\''+o.id+'\',\'cancelled\')">Cancel</button>':'')
   +(o.status!=='pending'?'<button class="mini" style="background:#f59e0b" onclick="setStatus(\''+o.id+'\',\'pending\')">Pending</button>':'')
@@ -294,6 +360,8 @@ function renderOrders(){
   +'<button class="mini" style="background:#555" onclick="delOrder(\''+o.id+'\')">🗑️</button></div></div></div>';
  }).join(''):'<p style="text-align:center;color:#888;padding:20px">কোনো অর্ডার নেই</p>';
 }
+function noteHtml(o){if(o.status==='pending')return '<div style="margin-top:6px"><input id="an_'+o.id+'" value="'+esc(o.adminNote||'')+'" placeholder="📝 কেন Pending আছে? নোট লিখুন" style="margin:0 0 4px;padding:8px;font-size:12px"><button class="mini" style="background:#c2185b" onclick="saveNote(\''+o.id+'\')">নোট Save</button></div>';return o.adminNote?'<div style="margin-top:6px;background:#fff8f5;border-radius:8px;padding:6px">📌 '+esc(o.adminNote)+'</div>':'';}
+function saveNote(id){db.collection('orders').doc(id).update({adminNote:$('an_'+id).value.trim()}).then(()=>toast('✅ নোট Save হয়েছে'));}
 function saveDC(){dc={in:+$('dcIn').value||0,sub:+$('dcSub').value||0,out:+$('dcOut').value||0};saveCfg().then(()=>alert('✅ ডেলিভারি চার্জ Save হয়েছে'));}
 const setStatus=(id,s)=>db.collection('orders').doc(id).update({status:s});
 function delOrder(id){if(confirm('এই অর্ডার মুছবেন?'))db.collection('orders').doc(id).delete();}
